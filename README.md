@@ -1,6 +1,6 @@
 # Arduino Smart Home — 3D модель
 
-Интерактивная 3D-модель умного дома на Arduino (HC-SR04, LCD 16×2, SG90, LED).
+Басты бет — скроллмен үйге жақындайтын анимация. 3D модель: [model3d.html](https://almaganbetajgerim-creator.github.io/arduino-smart-home/model3d.html).
 
 ## Материалы к защите (папка zhoba)
 

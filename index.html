@@ -3,232 +3,207 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arduino Smart Home — 3D модель</title>
+<title>Ақылды үй</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;overflow:hidden;font-family:system-ui,Segoe UI,sans-serif;background:#1b1f27;color:#eef}
-  #ui{position:absolute;top:12px;left:12px;width:270px;background:rgba(20,24,32,.88);border:1px solid #2e3647;border-radius:12px;padding:14px}
-  h1{font-size:16px;margin:0 0 4px}
-  p.sub{font-size:12px;color:#9aa4b8;margin:0 0 12px}
-  button{width:100%;margin:4px 0;padding:9px 10px;border:0;border-radius:8px;background:#2c3446;color:#eef;font-size:13px;cursor:pointer;text-align:left}
-  button:hover{background:#38425a}
-  button.on{background:#1f7a4d}
-  #stat{margin-top:10px;font:12px/1.6 ui-monospace,Consolas,monospace;color:#b9f6ca;background:#0d1117;border-radius:8px;padding:8px}
-  #legend{position:absolute;bottom:12px;left:12px;font-size:12px;color:#9aa4b8}
-  #tip{position:absolute;pointer-events:none;background:#0d1117;border:1px solid #2e3647;padding:4px 8px;border-radius:6px;font-size:12px;display:none}
+:root{--bg:#06182a;--bg2:#0a2540;--ink:#f4f7fb;--mute:#9fb3c8;--cyan:#19e3e3;--warm:#ffbf55;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif;overflow-x:hidden}
+a{color:inherit}
+
+/* ---------- scroll stage ---------- */
+#stage{height:420vh;position:relative}
+#sticky{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 70% 40%,#0d3156 0%,var(--bg) 65%)}
+#scene{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#scene img{display:block;width:100%;height:100%;user-select:none;pointer-events:none}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(3,12,22,.75) 100%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#sub{position:absolute;left:4.4%;top:61%;font-size:1.25vw;line-height:1.45;color:var(--mute);opacity:0;transition:opacity 1s ease .2s}
+#hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:8px;letter-spacing:.5px}
+#hint i{width:22px;height:36px;border:2px solid var(--mute);border-radius:12px;position:relative}
+#hint i:after{content:"";position:absolute;left:50%;top:7px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:var(--cyan);animation:wheel 1.6s infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+.hs{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));opacity:0;transition:opacity .35s}
+.hs b{display:block;width:14px;height:14px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 6px rgba(25,227,227,.25);margin:0 auto}
+.hs span{display:block;margin-top:8px;white-space:nowrap;font-size:13px;font-weight:600;background:rgba(6,24,42,.85);border:1px solid var(--line);padding:5px 10px;border-radius:20px;backdrop-filter:blur(4px)}
+#cap{position:absolute;left:50%;top:22px;transform:translateX(-50%);font-size:14px;padding:7px 14px;border-radius:20px;background:rgba(6,24,42,.8);border:1px solid var(--line);opacity:0;white-space:nowrap}
+#bar{position:fixed;left:0;top:0;height:3px;background:var(--cyan);width:0;z-index:5}
+
+/* ---------- sections ---------- */
+section.blk{max-width:1120px;margin:0 auto;padding:110px 24px}
+.eyebrow{color:var(--cyan);font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h2{font-size:clamp(30px,4vw,50px);line-height:1.1;margin:12px 0 18px}
+.lead{font-size:18px;color:var(--mute);max-width:720px;line-height:1.55}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+.grid{display:grid;gap:18px;margin-top:40px}
+.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{color:var(--mute);line-height:1.5}
+.flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:40px}
+.node{flex:1;min-width:150px;text-align:center;padding:22px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:18px}
+.node.k{border-color:var(--cyan);box-shadow:0 0 30px rgba(25,227,227,.15)}
+.arr{color:var(--cyan);font-size:26px}
+.note{margin-top:16px;font-size:14px;color:var(--mute)}
+.tl{margin-top:30px}
+.tl .row{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:12px;margin:10px 0}
+.tl .track{height:26px;border-radius:7px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+.tl .fill{position:absolute;top:0;bottom:0;border-radius:7px;transform:scaleX(0);transform-origin:left;transition:transform 1.4s ease}
+.in .tl .fill{transform:scaleX(1)}
+.tl .ax{display:flex;justify-content:space-between;margin-left:102px;color:var(--mute);font-size:13px}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+.gal img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:12px;border:1px solid var(--cyan);color:var(--cyan);margin-bottom:12px}
+.cta{display:flex;gap:16px;flex-wrap:wrap;margin-top:36px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 24px;border-radius:14px;text-decoration:none;font-weight:700;font-size:17px;border:1px solid var(--line);background:var(--card);transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}
+.btn.p{background:var(--cyan);color:#04202a;border-color:var(--cyan)}
+footer{border-top:1px solid var(--line);padding:30px 24px;text-align:center;color:var(--mute);font-size:14px}
+
+@media (max-width:800px){
+  .g2,.g4{grid-template-columns:1fr}
+  .gal{grid-template-columns:1fr 1fr}
+  .arr{transform:rotate(90deg);width:100%;text-align:center}
+  .hs span{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tl .fill{transform:scaleX(1)}}
 </style>
 </head>
 <body>
-<div id="ui">
-  <h1>Ақылды үй · Умный дом</h1>
-  <p class="sub">Arduino Uno · HC-SR04 · LCD 16×2 · Servo · LED</p>
-  <button id="bLight">💡 Жарық / Свет</button>
-  <button id="bDoor">🚪 Есік (servo) / Дверь</button>
-  <button id="bWalk">🚶 Адам келеді / Человек подходит</button>
-  <button id="bCut">🔍 Электроника көрсету / Показать плату</button>
-  <button id="bRot">🔄 Айналу / Вращение</button>
-  <div id="stat"></div>
+<div id="bar"></div>
+
+<div id="stage">
+  <div id="sticky">
+    <div id="scene">
+      <img src="img/hero.jpg" alt="Ақылды үй макетінің көрінісі">
+      <h1 class="sr">Ақылды үй</h1>
+      <p id="sub">Arduino негізіндегі оқу жобасы:<br>нақты макет және компьютерлік модель</p>
+      <div class="hs" style="left:51%;top:38%"><b></b><span>Жатын бөлме</span></div>
+      <div class="hs" style="left:68%;top:38%"><b></b><span>Жұмыс бұрышы</span></div>
+      <div class="hs" style="left:51%;top:60%"><b></b><span>Қонақ бөлме</span></div>
+      <div class="hs" style="left:76%;top:59%"><b></b><span>Ас ішетін аймақ</span></div>
+      <div class="hs" style="left:52%;top:76%"><b></b><span>Дисплей терезесі</span></div>
+      <div class="hs" style="left:68%;top:76%"><b></b><span>Екі дөңгелек элемент</span></div>
+      <div class="hs" style="left:85%;top:76%"><b></b><span>Ақ қақпа</span></div>
+    </div>
+    <div id="vign"></div>
+    <div id="cap">Нақты макеттегі бөліктер</div>
+    <div id="hint"><i></i>Төмен айналдырыңыз</div>
+  </div>
 </div>
-<div id="legend">Тышқан: айналдыру · дөңгелек: үлкейту · элементке апарыңыз — атауы шығады</div>
-<div id="tip"></div>
 
-<script type="importmap">
-{"imports":{"three":"./lib/three.module.js","three/addons/controls/OrbitControls.js":"./lib/OrbitControls.js"}}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+<section class="blk rv">
+  <div class="eyebrow">Зерттеу сұрағы</div>
+  <h2>Кіреберістегі жарық қашан жануы керек?</h2>
+  <p class="lead">Адам үйдің жанынан жай өтіп кетуі де, есік алдында тоқтауы да мүмкін. Датчик үшін екі жағдай да бірдей басталады: аймақта объект пайда болады. Айырмашылық — объектінің аймақта қанша уақыт болатынында.</p>
+  <div class="grid g2">
+    <div class="card"><h3>1-жағдай: өтіп кетті</h3><p>Адам аймақта қысқа уақыт болады. Жарық қажет емес.</p></div>
+    <div class="card"><h3>2-жағдай: тоқтады</h3><p>Қонақ есік алдында тұрады. Жарық қажет.</p></div>
+  </div>
+</section>
 
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x1b1f27);
-const cam=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.1,200);
-cam.position.set(7,6,11);
-const ren=new THREE.WebGLRenderer({antialias:true});
-ren.setSize(innerWidth,innerHeight);ren.setPixelRatio(Math.min(devicePixelRatio,2));
-ren.shadowMap.enabled=true;
-document.body.appendChild(ren.domElement);
-const ctl=new OrbitControls(cam,ren.domElement);
-ctl.target.set(0,2,0);ctl.enableDamping=true;ctl.autoRotate=false;ctl.autoRotateSpeed=1.2;
+<section class="blk rv">
+  <div class="eyebrow">Жұмыс принципі</div>
+  <h2>Датчиктен құрылғыға дейін</h2>
+  <div class="flow">
+    <div class="node">Датчик</div><div class="arr">→</div>
+    <div class="node k">Arduino</div><div class="arr">→</div>
+    <div class="node">Басқару сигналы</div><div class="arr">→</div>
+    <div class="node">Құрылғы</div>
+  </div>
+  <p class="note">Бұл — оқу сызбасы. Макеттің нақты қосылу сызбасы әлі расталмаған.</p>
+</section>
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x334,0.7));
-const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(6,10,8);sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});scene.add(sun);
+<section class="blk rv">
+  <div class="tag">Компьютерлік модель</div>
+  <div class="eyebrow">Бір сигнал, екі алгоритм</div>
+  <h2>Бірден қосу немесе 1 секунд күту</h2>
+  <p class="lead">Мысал: объект аймақта 3 секунд болды. A алгоритмі жарықты бірден қосады. B алгоритмі 1 секунд үздіксіз сигналды күтеді. Қысқа өтуде (0,4 с) B мүлде қосылмайды.</p>
+  <div class="tl">
+    <div class="row"><b>Сигнал</b><div class="track"><div class="fill" style="left:0;width:75%;background:#7a8a9c"></div></div></div>
+    <div class="row"><b>A</b><div class="track"><div class="fill" style="left:0;width:75%;background:#e2a54a"></div></div></div>
+    <div class="row"><b>B</b><div class="track"><div class="fill" style="left:25%;width:50%;background:var(--warm);transition-delay:.5s"></div></div></div>
+    <div class="ax"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 с</span></div>
+  </div>
+  <p class="note">Есептік мән, нақты өлшеу емес. Параметрлер идеяны түсіндіру үшін таңдалған.</p>
+</section>
 
-// ---------- helpers ----------
-const names=[];
-const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.8,...o});
-function box(w,h,d,mat,x,y,z,parent=scene,name){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
-  m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);
-  if(name){m.userData.name=name;names.push(m);}
-  return m;
-}
-function stripeTex(a,b,n=12,vertical=true){
-  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
-  for(let i=0;i<n;i++){g.fillStyle=i%2?a:b;vertical?g.fillRect(i*256/n,0,256/n,256):g.fillRect(0,i*256/n,256,256/n);}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
-}
-const wood=M(0xffffff,{map:stripeTex('#b8743f','#c98a52',16,false)});
-const woodV=M(0xffffff,{map:stripeTex('#7a4a22','#c28a4d',14,true)});
-const white=M(0xf2f0ea), wallM=M(0xe8d6bf), glass=M(0x9fd3ff,{transparent:true,opacity:.25,roughness:.1});
-const roofM=M(0xffffff,{map:(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#55595f';g.fillRect(0,0,256,256);g.strokeStyle='#3d4045';g.lineWidth=3;for(let y=0;y<256;y+=21){g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke();for(let x=(y/21%2)*16;x<256;x+=32){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+21);g.stroke();}}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);return t;})()});
+<section class="blk rv">
+  <div class="tag">Нақты макет</div>
+  <div class="eyebrow">Бейнеден алынған кадрлар</div>
+  <h2>Макет қалай құрастырылған?</h2>
+  <p class="lead">Алдыңғы жағы ашық екі қабатты үй, бір беткейлі шатыр, ағаш қоршау. Ішінде платалар мен сымдар көрінеді.</p>
+  <div class="gal">
+    <img src="zhoba/img/kadr_2_0.jpg" alt="Макеттің алдыңғы көрінісі" loading="lazy">
+    <img src="zhoba/img/kadr_9_0.jpg" alt="Макеттің шатыры" loading="lazy">
+    <img src="zhoba/img/kadr_17_5.jpg" alt="Қақпаның бірінші қалпы" loading="lazy">
+    <img src="zhoba/img/kadr_19_5.jpg" alt="Қақпаның екінші қалпы" loading="lazy">
+  </div>
+</section>
 
-// ---------- ground ----------
-const ground=new THREE.Mesh(new THREE.CircleGeometry(14,48),M(0xcfc6b8));
-ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+<section class="blk rv">
+  <div class="eyebrow">Өзіңіз көріңіз</div>
+  <h2>Интерактивті модельдер</h2>
+  <p class="lead">Сценарийді таңдап, екі алгоритмнің қалай жұмыс істейтінін салыстырыңыз немесе үйді 3D форматта айналдырыңыз.</p>
+  <div class="cta">
+    <a class="btn p" href="zhoba/Aqyldy_Ui_Demo.html">▶ Екі алгоритм демосы</a>
+    <a class="btn" href="model3d.html">◆ 3D модель</a>
+    <a class="btn" href="zhoba/Aqyldy_Ui.pptx">⬇ Презентация</a>
+  </div>
+</section>
 
-const W=6,D=3.2;
-const house=new THREE.Group();scene.add(house);
+<footer>«Arduino негізіндегі ақылды үй» · Техникалық бастамалар және цифрлық сауаттылық · 2026</footer>
 
-// ---------- tech base (y 0..1) ----------
-box(W,0.08,D,white,0,0.04,0,house);
-const facade=new THREE.Group();house.add(facade);
-box(W,1,0.08,woodV,0,0.5,D/2,facade,'Фасад (ағаш панель)');
-box(W,1,0.08,white,0,0.5,-D/2,house);
-box(0.08,1,D,white,-W/2,0.5,0,house);
-box(0.08,1,D,white,W/2,0.5,0,house);
-box(W,0.12,D,white,0,1.06,0,house); // floor 1 slab
-
-// LCD 16x2
-const lcdC=document.createElement('canvas');lcdC.width=512;lcdC.height=128;
-const lcdT=new THREE.CanvasTexture(lcdC);
-const lcd=box(1.3,0.32,0.05,new THREE.MeshBasicMaterial({map:lcdT}),-0.9,0.55,D/2+0.06,house,'LCD 16×2 дисплей (I2C)');
-box(1.45,0.45,0.04,M(0x1a1a1a),-0.9,0.55,D/2+0.035,house);
-function drawLCD(l1,l2){const g=lcdC.getContext('2d');g.fillStyle='#4a7cff';g.fillRect(0,0,512,128);g.fillStyle='#eaf2ff';g.font='bold 42px Consolas,monospace';g.fillText(l1.padEnd(16).slice(0,16),16,52);g.fillText(l2.padEnd(16).slice(0,16),16,108);lcdT.needsUpdate=true;}
-
-// HC-SR04 ultrasonic
-const us=new THREE.Group();us.position.set(1.6,0.55,D/2+0.06);house.add(us);
-box(0.7,0.3,0.04,M(0x1565c0),0,0,0,us,'HC-SR04 ультрадыбыс датчигі');
-for(const x of[-0.18,0.18]){const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.12,24),M(0xc0c0c0,{metalness:.8,roughness:.3}));cyl.rotation.x=Math.PI/2;cyl.position.set(x,0,.07);us.add(cyl);cyl.userData.name='HC-SR04 ультрадыбыс датчигі';names.push(cyl);}
-// grass strip
-box(W-0.2,0.12,0.12,M(0x2e7d32),0,0.1,D/2+0.06,house);
-
-// Arduino + breadboard + relay inside base
-const elec=new THREE.Group();elec.position.set(0,0.12,0);house.add(elec);
-const uno=box(1.1,0.06,0.8,M(0x00797b),-0.6,0.04,0,elec,'Arduino Uno');
-box(0.25,0.15,0.3,M(0xaaaaaa,{metalness:.7}),-1.1,0.14,0.2,elec,'USB порт');
-box(0.35,0.05,0.12,M(0x111),-0.5,0.1,-0.25,elec,'ATmega328P');
-box(0.25,0.18,0.25,M(0x222),-1.05,0.16,-0.25,elec,'DC разъём');
-box(1.3,0.08,0.5,M(0xf5f5f5),0.8,0.05,0.2,elec,'Breadboard (макет тақта)');
-box(0.6,0.2,0.4,M(0x1e88e5),0.8,0.12,-0.5,elec,'Реле модулі');
-box(0.4,0.6,0.22,M(0x222),2.1,0.3,0.3,elec,'9V батарея');
-box(0.4,0.15,0.22,M(0xf9a825),2.1,0.55,0.3,elec);
-// wires
-const wireCols=[0xff3b30,0x111111,0xffcc00,0x34c759,0x0a84ff,0xff9500];
-for(let i=0;i<10;i++){
-  const a=new THREE.Vector3(-0.6+Math.random()*0.4,0.1,-0.3+Math.random()*0.6);
-  const b=[new THREE.Vector3(0.8+Math.random()*.5-.25,0.1,0.2),new THREE.Vector3(-0.9,0.45,D/2-0.1),new THREE.Vector3(1.6,0.45,D/2-0.1),new THREE.Vector3(0.8,0.2,-0.5),new THREE.Vector3(2.1,0.6,0.3)][i%5];
-  const mid=a.clone().lerp(b,.5);mid.y+=0.5+Math.random()*.3;
-  const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a,mid,b),24,0.015,6),M(wireCols[i%6]));
-  elec.add(tube);
-}
-
-// ---------- floors ----------
-const F1=1.12,F2=2.62,FH=1.5;
-function room(x0,x1,y,floorMat){box(x1-x0,0.04,D-0.1,floorMat,(x0+x1)/2,y+0.02,0,house);}
-room(-W/2,W/2,F1,wood);
-box(W,0.1,D,white,0,F2-0.05,0,house);
-room(-W/2+0.6,W/2,F2,wood);
-// walls
-box(W,FH*2,0.08,wallM,0,F1+FH,-D/2,house);
-box(0.1,FH*2+0.1,D,white,-W/2,F1+FH,0,house);
-box(0.1,FH*2+0.1,D,white,W/2,F1+FH,0,house);
-box(0.08,FH,D-0.2,wallM,0.6,F1+FH/2,0,house);   // partition 1st
-box(0.08,FH,D-0.2,wallM,0.2,F2+FH/2,0,house);   // partition 2nd
-// front pillars + glass of left block (like video)
-box(0.12,FH*2,0.12,white,-W/2+0.06,F1+FH,D/2,house);
-box(0.12,FH,0.12,white,-1.6,F1+FH/2,D/2,house);
-box(1.35,FH-0.1,0.02,glass,-2.3,F1+FH/2,D/2,house,'Терезе');
-// stairs
-for(let i=0;i<8;i++)box(0.5,0.18,0.35,wood,-W/2+0.35,F1+0.09+i*0.18,D/2-0.4-i*0.32,house);
-
-// furniture
-function table(x,y,z){box(0.6,0.04,0.4,M(0xe0b97a),x,y+0.32,z,house,'Үстел');for(const dx of[-.25,.25])for(const dz of[-.15,.15])box(.04,.3,.04,M(0xe0b97a),x+dx,y+.15,z+dz,house);
-  for(const dz of[-.35,.35]){box(.2,.03,.2,M(0xe0b97a),x,y+.2,z+dz,house);box(.2,.25,.03,M(0xe0b97a),x,y+.33,z+dz+(dz>0?.09:-.09),house);}}
-table(1.6,F1,0.2); table(-0.8,F1,-0.3); table(1.2,F2,0.1);
-// sofa / rug
-const rug=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.01,32),M(0xd9d4cc));rug.position.set(-0.6,F1+0.05,0.3);house.add(rug);
-box(1.2,0.3,0.45,M(0xa1887f),-0.6,F1+0.17,-1.1,house,'Диван');
-// bed
-box(1.3,0.25,1.6,M(0xfafafa),-1.3,F2+0.15,-0.4,house,'Төсек');
-box(1.3,0.5,0.08,M(0xbca184),-1.3,F2+0.3,-1.25,house);
-box(1.3,0.02,0.6,M(0xffffff,{map:stripeTex('#5d4037','#efebe9',10,true)}),-1.3,F2+0.29,0.25,house);
-// shelf
-box(0.5,1.1,0.25,M(0xe0b97a),2.6,F2+0.55,-1.3,house,'Сөре');
-// pictures
-box(0.6,0.4,0.02,M(0x4a7fa7),-1.3,F2+1.0,-D/2+0.06,house,'Сурет');
-box(0.4,0.5,0.02,M(0x8d3b3b),1.0,F2+0.95,-D/2+0.06,house,'Сурет');
-
-// ---------- lights (LED) ----------
-const leds=[];
-for(const [x,y,n] of[[-1.4,F1+FH-0.08,'LED — қонақ бөлме'],[1.7,F1+FH-0.08,'LED — ас үй'],[-1.3,F2+FH-0.1,'LED — жатын бөлме'],[1.4,F2+FH-0.1,'LED — бөлме']]){
-  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),new THREE.MeshStandardMaterial({color:0xffffee,emissive:0x000000}));
-  bulb.position.set(x,y,0);house.add(bulb);bulb.userData.name=n;names.push(bulb);
-  const pl=new THREE.PointLight(0xffd59a,0,4,1.6);pl.position.copy(bulb.position);pl.position.y-=0.1;house.add(pl);
-  leds.push({bulb,pl});
-}
-
-// ---------- roof (sloped, like video) ----------
-const roofW=W+0.4,roofD=D+0.4,ry=F2+FH;
-const shape=new THREE.Shape();shape.moveTo(-roofD/2,0);shape.lineTo(roofD/2,0);shape.lineTo(-roofD/2,1.0);shape.closePath();
-const roof=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:roofW,bevelEnabled:false}),[roofM,roofM]);
-roof.rotation.y=Math.PI/2;roof.position.set(-roofW/2,ry,0);roof.castShadow=true;house.add(roof);
-roof.userData.name='Шатыр (жабын)';names.push(roof);
-
-// ---------- servo door (garage side, right) ----------
-const doorPivot=new THREE.Group();doorPivot.position.set(W/2,0.08,D/2-0.1);house.add(doorPivot);
-const door=box(0.08,0.9,1.4,white,0.04,0.45,-0.7,doorPivot,'Есік — SG90 серво');
-box(0.06,0.06,0.06,M(0x8d6e63),0.1,0.45,-1.3,doorPivot);
-const servo=box(0.25,0.15,0.12,M(0x1565c0),W/2-0.2,0.9,D/2-0.3,house,'SG90 серво мотор');
-
-// ---------- person ----------
-const person=new THREE.Group();
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.9,16),M(0xe57373));body.position.y=.45;person.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),M(0xffcc99));head.position.y=1.05;person.add(head);
-person.traverse(o=>o.castShadow=true);
-person.position.set(1.6,0,9);scene.add(person);
-
-// ---------- state ----------
-const st={light:false,door:false,walk:false,cut:false,dist:250,auto:true};
-const $=id=>document.getElementById(id);
-function setLight(v){st.light=v;leds.forEach(l=>{l.pl.intensity=v?2.2:0;l.bulb.material.emissive.setHex(v?0xffd27a:0);});$('bLight').classList.toggle('on',v);}
-function setDoor(v){st.door=v;$('bDoor').classList.toggle('on',v);}
-$('bLight').onclick=()=>{st.auto=false;setLight(!st.light);};
-$('bDoor').onclick=()=>{st.auto=false;setDoor(!st.door);};
-$('bWalk').onclick=()=>{st.walk=!st.walk;st.auto=true;$('bWalk').classList.toggle('on',st.walk);if(!st.walk)person.position.z=9;};
-$('bCut').onclick=()=>{st.cut=!st.cut;$('bCut').classList.toggle('on',st.cut);};
-$('bRot').onclick=()=>{ctl.autoRotate=!ctl.autoRotate;$('bRot').classList.toggle('on',ctl.autoRotate);};
-
-// tooltip
-const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),tip=$('tip');
-addEventListener('pointermove',e=>{
-  mouse.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mouse,cam);
-  const h=ray.intersectObjects(names,false)[0];
-  if(h&&h.object.visible){tip.style.display='block';tip.textContent=h.object.userData.name;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+10+'px';}
-  else tip.style.display='none';
-});
-
-// ---------- loop ----------
-const clock=new THREE.Clock();let t=0,lcdTick=0;
-function loop(){
-  const dt=clock.getDelta();t+=dt;
-  if(st.walk){person.position.z-=dt*1.2;if(person.position.z<D/2+0.6)person.position.z=9;person.position.y=Math.abs(Math.sin(t*6))*0.05;}
-  st.dist=Math.max(2,Math.round((person.position.z-(D/2+0.06))*40));
-  if(st.auto&&st.walk){setDoor(st.dist<60);setLight(st.dist<120);}
-  // door animation (servo 0..90°)
-  doorPivot.rotation.y+=((st.door?-Math.PI/2:0)-doorPivot.rotation.y)*Math.min(1,dt*4);
-  // cutaway: hide facade + lift floors to show electronics
-  facade.position.y+=((st.cut?-1.2:0)-facade.position.y)*Math.min(1,dt*5);
-  elec.position.y+=((st.cut?0.25:0.12)-elec.position.y)*Math.min(1,dt*5);
-  if((lcdTick+=dt)>0.25){lcdTick=0;
-    const ang=Math.round(-doorPivot.rotation.y*180/Math.PI);
-    drawLCD(`Dist: ${st.dist}cm`,`Door:${st.door?'OPEN ':'CLOSE'} L:${st.light?'ON':'OFF'}`);
-    $('stat').innerHTML=`HC-SR04: ${st.dist} см<br>Servo: ${ang}°<br>LED: ${st.light?'ON':'OFF'}<br>Режим: ${st.auto?'авто':'қолмен'}`;
+<script>
+(function(){
+  const stage=document.getElementById('stage'),scene=document.getElementById('scene'),
+        hp=document.getElementById('sub'),
+        hint=document.getElementById('hint'),cap=document.getElementById('cap'),
+        hs=[...document.querySelectorAll('.hs')],bar=document.getElementById('bar');
+  const AR=1672/941, FX=0.665, FY=0.52;            // focal point: centre of the house
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W,H,ox,oy,vw,vh,sEnd;
+  function layout(){
+    vw=innerWidth;vh=innerHeight;
+    if(vw/vh>AR){W=vw;H=vw/AR;}else{H=vh;W=vh*AR;}
+    ox=(vw-W)/2;oy=(vh-H)/2;
+    if(vw<800){ox=vw*.5-W*FX;}                     // phone: keep house in view
+    scene.style.width=W+'px';scene.style.height=H+'px';
+    // end scale: house (≈ 30%…97% of image width) fills ~92% of the viewport
+    sEnd=Math.max(1.15,Math.min(2.6,(vw*.92)/(W*.67),(vh*.9)/(H*.75)));
+    if(vw<800)sEnd=Math.min(1,(vw*.96)/(W*.67));   // phone: whole house fits the width
+    frame();
   }
-  ctl.update();ren.render(scene,cam);requestAnimationFrame(loop);
-}
-drawLCD('Smart Home','Arduino Uno');loop();
-addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);});
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  function frame(){
+    const r=stage.getBoundingClientRect(),tot=stage.offsetHeight-vh;
+    const p=clamp(-r.top/tot,0,1);
+    const z=reduce?(p>.4?1:0):ease(clamp((p-.08)/.42,0,1));   // 1) approach the house
+    const dv=reduce?0:ease(clamp((p-.80)/.20,0,1));            // 3) dive inside
+    const s=(1+(sEnd-1)*z)*(1+2.4*dv);
+    const DX=.62,DY=.62;                                       // dive target: ground floor centre
+    const fxp=FX+(DX-FX)*dv, fyp=FY+(DY-FY)*dv;
+    const fx0=ox+W*fxp, fy0=oy+H*fyp;
+    const tx=(fx0+(vw/2-fx0)*z)-W*fxp*s, ty=(fy0+(vh/2-fy0)*z)-H*fyp*s;
+    scene.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+    scene.style.opacity=1-clamp((dv-.55)/.45,0,1);
+    hp.style.opacity=loaded?1-clamp((p-.03)/.12,0,1):0;
+    hint.style.opacity=1-clamp(p*12,0,1);
+    const show=p>.52&&p<.8;   // 2) labels on the real parts
+    hs.forEach((h,i)=>{h.style.opacity=show?1:0;h.style.transitionDelay=show?(i*70)+'ms':'0ms';h.style.setProperty('--inv',(1/s).toFixed(3));});
+    cap.style.opacity=show?1:0;
+    const doc=document.documentElement;bar.style.width=(scrollY/(doc.scrollHeight-vh)*100)+'%';
+  }
+  let loaded=false,tick=false;
+  addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{frame();tick=false;});}},{passive:true});
+  addEventListener('resize',layout);
+  layout();
+  requestAnimationFrame(()=>setTimeout(()=>{loaded=true;frame();setTimeout(()=>{hp.style.transition='none';},1300);},80));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.18});
+  document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+})();
 </script>
 </body>
 </html>
