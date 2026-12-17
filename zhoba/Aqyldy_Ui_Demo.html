@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ақылды үй — компьютерлік модель</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#eceae6;font-family:"Segoe UI",Arial,sans-serif;color:#1d1f23;overflow:hidden}
+#top{height:42px;display:flex;align-items:center;justify-content:center;gap:10px;background:#1d1f23;color:#fff;font-size:17px;font-weight:600;letter-spacing:.2px}
+#top .dot{width:9px;height:9px;border-radius:50%;background:#9aa0a6}
+#wrap{display:grid;grid-template-columns:1fr 450px;height:calc(100% - 42px)}
+#stage{position:relative;display:flex;align-items:center;justify-content:center;padding:6px}
+#stage svg{width:100%;height:100%}
+#slowTag{position:absolute;left:16px;top:12px;background:#fff;border:1px solid #d6d2cb;border-radius:20px;padding:5px 12px;font-size:14px;font-weight:600;color:#7a4b12}
+#panel{background:#fbfaf8;border-left:1px solid #dedad3;padding:12px 16px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.q{font-size:18px;font-weight:700;line-height:1.25}
+.qs{font-size:13px;color:#5f6368;margin-top:2px}
+.row{display:grid;gap:8px}
+.r2{grid-template-columns:1fr 1fr}.r3{grid-template-columns:1fr 1fr 1fr}
+button{font:inherit;border:0;cursor:pointer;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);color:#1d1f23;transition:background .15s,transform .05s}
+button:active{transform:scale(.98)}
+.big{padding:11px 10px;text-align:left;font-size:16px;font-weight:700}
+.big small{display:block;font-size:12px;font-weight:500;color:#5f6368;margin-top:2px}
+.sm{padding:8px 6px;font-size:13px;font-weight:600}
+button.act{background:#ffe9c7;box-shadow:0 0 0 2px #e2a54a inset}
+kbd{display:inline-block;min-width:20px;padding:0 5px;border-radius:5px;background:#eceae6;font:600 12px Consolas,monospace;text-align:center;margin-right:6px;color:#333}
+.ind{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:#fff;border-radius:14px;padding:9px 11px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.lamp{display:flex;align-items:center;gap:10px}
+.bulb{width:34px;height:34px;border-radius:50%;background:#d9d6d0;flex:none;transition:background .1s,box-shadow .1s}
+.bulb.on{background:#ffc24a;box-shadow:0 0 18px 6px rgba(255,186,60,.6)}
+.lt{font-size:14px;font-weight:700}.ls{font-size:12px;color:#5f6368}
+.st{font-size:13px;font-weight:700;margin-top:4px}
+.timer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}
+.timer b{display:block;font:700 20px Consolas,monospace}
+.timer span{font-size:11px;color:#5f6368}
+.bar{height:6px;background:#eceae6;border-radius:3px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#e2a54a}
+#res{font-size:13.5px;line-height:1.4;min-height:74px}
+#res b{font-size:14px}
+.note{font-size:11.5px;color:#5f6368;line-height:1.35}
+</style>
+</head>
+<body>
+<div id="top"><span class="dot"></span>Компьютерлік модель • Arduino тақтасына қосылмаған</div>
+<div id="wrap">
+<div id="stage">
+  <div id="slowTag">3 есе баяулатылған</div>
+  <svg id="svg" viewBox="0 0 900 720" preserveAspectRatio="xMidYMid meet"></svg>
+</div>
+<div id="panel">
+  <div>
+    <div class="q">Адам үйдің жанынан өтіп бара жатса, жарық жануы керек пе?</div>
+    <div class="qs">Сценарийді таңдаңыз: екі алгоритм бір сигналды қатар өңдейді.</div>
+  </div>
+  <div class="row r2">
+    <button class="big" id="b1"><kbd>1</kbd>Өтіп кетті<small>Аймақта 0,4 секунд</small></button>
+    <button class="big" id="b2"><kbd>2</kbd>Кідірді<small>Аймақта 3 секунд</small></button>
+  </div>
+  <div class="row r3">
+    <button class="sm" id="b3"><kbd>3</kbd>Қақпаны көрсету</button>
+    <button class="sm act" id="bS"><kbd>S</kbd>Баяулату ×3</button>
+    <button class="sm" id="bR"><kbd>R</kbd>Қайта бастау</button>
+  </div>
+  <div class="ind">
+    <div class="card"><div class="lamp"><div class="bulb" id="lA"></div><div><div class="lt">A · Бірден қосу</div><div class="ls">аймаққа кірген сәтте</div></div></div><div class="st" id="sA">Сөнік · 0,00 с жанды</div></div>
+    <div class="card"><div class="lamp"><div class="bulb" id="lB"></div><div><div class="lt">B · 1 секунд күту</div><div class="ls">1 с үздіксіз болса</div></div></div><div class="st" id="sB">Сөнік · 0,00 с жанды</div></div>
+  </div>
+  <div class="card">
+    <div class="timer">
+      <div><b id="tM">0,00</b><span>модель уақыты, с</span></div>
+      <div><b id="tZ">0,00</b><span>аймақта, с</span></div>
+      <div><b id="tW">0,00</b><span>B күту таймері, с</span></div>
+    </div>
+    <div class="bar"><i id="wBar"></i></div>
+  </div>
+  <div class="card" style="padding:6px 8px"><svg id="tl" viewBox="0 0 410 118" width="100%"></svg></div>
+  <div class="card" id="res"><b>Нәтиже</b><br>Сценарий таңдалмаған. Алдымен жюриден жауап сұраңыз.</div>
+  <div class="note">Параметрлер (0,4 с, 3 с, 1 с) идеяны түсіндіру үшін таңдалған, бұл макеттегі Arduino баптаулары емес. Жану уақыты — модель ережесі бойынша есептік мән, қуат тұтынуы өлшенген жоқ. Үйдегі кіреберіс жарығы B алгоритміне байланған.</div>
+</div>
+</div>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("svg");
+const $=id=>document.getElementById(id);
+const P=a=>a.map(p=>p.join(",")).join(" ");
+let H="";
+
+/* ---------- defs ---------- */
+H+=`<defs>
+<pattern id="wood" width="60" height="14" patternUnits="userSpaceOnUse"><rect width="60" height="14" fill="#c98a4e"/><rect y="7" width="60" height="7" fill="#bf7f45"/><line x1="0" y1="0" x2="60" y2="0" stroke="#a96b35" stroke-width="1"/><line x1="22" y1="0" x2="22" y2="7" stroke="#a96b35"/><line x1="48" y1="7" x2="48" y2="14" stroke="#a96b35"/></pattern>
+<pattern id="slat" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#3a2a1d"/><rect x="2" width="11" height="10" fill="#c48448"/><rect x="2" width="3" height="10" fill="#d69a5c"/></pattern>
+<pattern id="ceil" width="18" height="10" patternUnits="userSpaceOnUse"><rect width="18" height="10" fill="#d9a46b"/><line x1="17" y1="0" x2="17" y2="10" stroke="#c48d55"/></pattern>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1dfc6"/><stop offset="1" stop-color="#e6cfae"/></linearGradient>
+<linearGradient id="sideL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdb594"/><stop offset="1" stop-color="#e3cba9"/></linearGradient>
+<linearGradient id="sideR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#cdb594"/><stop offset="1" stop-color="#e3cba9"/></linearGradient>
+<linearGradient id="roofTop" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a4f55"/><stop offset="1" stop-color="#3a3e43"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffcf73" stop-opacity=".85"/><stop offset=".55" stop-color="#ffbf55" stop-opacity=".35"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+<radialGradient id="soft"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".22"/></filter>
+<filter id="shBig" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="6" dy="14" stdDeviation="12" flood-opacity=".25"/></filter>
+</defs>`;
+
+/* ---------- platform & path ---------- */
+H+=`<ellipse cx="455" cy="700" rx="440" ry="22" fill="url(#soft)"/>
+<polygon points="${P([[40,672],[830,672],[872,546],[82,546]])}" fill="#d9d4cb"/>
+<polygon points="${P([[40,672],[830,672],[830,692],[40,692]])}" fill="#bdb6aa"/>
+<polygon points="${P([[830,672],[872,546],[872,566],[830,692]])}" fill="#a8a194"/>
+<polygon points="${P([[70,566],[845,566],[838,600],[60,600]])}" fill="#7fae4a"/>
+<polygon points="${P([[58,606],[836,606],[830,658],[46,658]])}" fill="#cfc9bf"/>`;
+for(let x=60;x<830;x+=46)H+=`<rect x="${x}" y="612" width="38" height="40" rx="4" fill="#e4dfd6" stroke="#c4bdb1"/>`;
+
+/* ---------- house body ---------- */
+H+=`<g filter="url(#shBig)">
+<polygon points="${P([[760,140],[800,116],[800,542],[760,566]])}" fill="#d5d3cf"/>
+<polygon points="${P([[120,92],[760,149],[760,566],[120,566]])}" fill="#f7f6f3"/>
+</g>`;
+
+/* room with one-point perspective */
+function room(x0,y0,x1,y1,k){
+  k=k||0.8;const cx=(x0+x1)/2,cy=y0+(y1-y0)*0.42;
+  const bx0=cx+(x0-cx)*k,bx1=cx+(x1-cx)*k,by0=cy+(y0-cy)*k,by1=cy+(y1-cy)*k;
+  let s=`<polygon points="${P([[bx0,by0],[bx1,by0],[bx1,by1],[bx0,by1]])}" fill="url(#wall)"/>`;
+  s+=`<polygon points="${P([[x0,y1],[x1,y1],[bx1,by1],[bx0,by1]])}" fill="url(#wood)"/>`;
+  s+=`<polygon points="${P([[x0,y0],[x1,y0],[bx1,by0],[bx0,by0]])}" fill="url(#ceil)"/>`;
+  s+=`<polygon points="${P([[x0,y0],[bx0,by0],[bx0,by1],[x0,y1]])}" fill="url(#sideL)"/>`;
+  s+=`<polygon points="${P([[x1,y0],[bx1,by0],[bx1,by1],[x1,y1]])}" fill="url(#sideR)"/>`;
+  s+=`<line x1="${bx0}" y1="${by1}" x2="${bx1}" y2="${by1}" stroke="#b08458" stroke-width="2"/>`;
+  return {s,bx0,bx1,by0,by1,fy:(y1+by1)/2};
+}
+const R={
+  bed:room(135,160,445,300),study:room(455,160,745,300),
+  liv:room(135,312,355,455),stair:room(365,312,515,455,.86),din:room(525,312,745,455)
+};
+for(const k in R)H+=R[k].s;
+
+/* furniture */
+const F=[];
+function pic(x,y,w,h,c1,c2){F.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#caa06a"/><rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" fill="${c1}"/><rect x="${x+3}" y="${y+h*.55}" width="${w-6}" height="${h*.45-3}" fill="${c2}"/>`)}
+function lamp(x,y){F.push(`<rect x="${x-2}" y="${y-14}" width="4" height="14" fill="#b88b55"/><path d="M${x-9},${y-14} L${x+9},${y-14} L${x+6},${y-26} L${x-6},${y-26}Z" fill="#fbe7c0"/>`)}
+function plant(x,y,s){s=s||1;F.push(`<path d="M${x-7*s},${y} L${x+7*s},${y} L${x+5*s},${y-12*s} L${x-5*s},${y-12*s}Z" fill="#e8e2d6"/><ellipse cx="${x-6*s}" cy="${y-22*s}" rx="${6*s}" ry="${11*s}" fill="#4f8a3a" transform="rotate(-25 ${x} ${y-14*s})"/><ellipse cx="${x+6*s}" cy="${y-22*s}" rx="${6*s}" ry="${11*s}" fill="#5f9c45" transform="rotate(25 ${x} ${y-14*s})"/><ellipse cx="${x}" cy="${y-27*s}" rx="${5*s}" ry="${12*s}" fill="#447d32"/>`)}
+function table(x,y,w,h){F.push(`<rect x="${x}" y="${y-h}" width="${w}" height="5" rx="1" fill="#e2bb84"/><rect x="${x+3}" y="${y-h+5}" width="4" height="${h-5}" fill="#c9a06a"/><rect x="${x+w-7}" y="${y-h+5}" width="4" height="${h-5}" fill="#c9a06a"/>`)}
+function chair(x,y,flip){const b=flip?x+16:x;F.push(`<rect x="${x}" y="${y-18}" width="18" height="4" fill="#d8b07a"/><rect x="${b}" y="${y-38}" width="3" height="24" fill="#c9a06a"/><rect x="${x+1}" y="${y-14}" width="3" height="14" fill="#c9a06a"/><rect x="${x+14}" y="${y-14}" width="3" height="14" fill="#c9a06a"/>`)}
+/* bedroom */
+const b=R.bed;
+pic(225,b.by0+22,78,46,"#7fb7d6","#e8d3a6");
+F.push(`<rect x="200" y="${b.fy-62}" width="128" height="22" rx="3" fill="#d8b07a"/>`);
+F.push(`<rect x="192" y="${b.fy-42}" width="144" height="38" rx="6" fill="#f3efe7"/><rect x="192" y="${b.fy-30}" width="144" height="26" rx="6" fill="#e6dfd2"/><rect x="204" y="${b.fy-50}" width="40" height="14" rx="5" fill="#fff"/><rect x="284" y="${b.fy-50}" width="40" height="14" rx="5" fill="#fff"/>`);
+F.push(`<rect x="160" y="${b.fy-22}" width="26" height="20" fill="#d8b07a"/><rect x="342" y="${b.fy-22}" width="26" height="20" fill="#d8b07a"/>`);
+lamp(173,b.fy-22);lamp(355,b.fy-22);
+F.push(`<rect x="210" y="${b.fy+2}" width="110" height="9" fill="#efe9de"/>`);for(let i=0;i<11;i++)F.push(`<rect x="${212+i*10}" y="${b.fy+3}" width="5" height="7" fill="#6b5240"/>`);
+F.push(`<rect x="398" y="${b.by0+6}" width="14" height="${b.by1-b.by0-8}" fill="#a8743f"/><rect x="414" y="${b.by0+6}" width="6" height="${b.by1-b.by0-8}" fill="#8e5f31"/>`);
+/* study */
+const s=R.study;
+pic(505,s.by0+18,46,56,"#d98d63","#3f4b4a");
+table(495,s.fy,92,40);chair(530,s.fy,true);lamp(565,s.fy-40);plant(510,s.fy-40,.7);
+F.push(`<rect x="612" y="${s.by0+8}" width="56" height="${s.fy-s.by0-8}" fill="#d8b07a"/>`);
+for(let i=0;i<4;i++)F.push(`<rect x="616" y="${s.by0+12+i*24}" width="48" height="19" fill="#b98d58"/><rect x="619" y="${s.by0+17+i*24}" width="${10+i*6}" height="14" fill="#f4efe6"/>`);
+plant(700,s.fy+4,1.2);
+F.push(`<rect x="${s.bx1-30}" y="${s.by0+20}" width="26" height="40" fill="#30353a"/><rect x="${s.bx1-27}" y="${s.by0+23}" width="20" height="34" fill="#9ec7a8"/>`);
+/* living */
+const l=R.liv;
+F.push(`<ellipse cx="248" cy="${l.fy+6}" rx="58" ry="11" fill="#e2d6bf"/>`);
+F.push(`<rect x="188" y="${l.fy-34}" width="120" height="22" rx="8" fill="#e9dfcf"/><rect x="182" y="${l.fy-18}" width="132" height="16" rx="6" fill="#efe6d8"/><rect x="200" y="${l.fy-30}" width="26" height="14" rx="4" fill="#d6a66f"/><rect x="270" y="${l.fy-30}" width="26" height="14" rx="4" fill="#f6efe4"/>`);
+table(226,l.fy+6,44,14);plant(160,l.fy+2,1.1);
+/* stairs */
+const st=R.stair;
+for(let i=0;i<7;i++){const y=st.by1+4-i*15;F.push(`<rect x="${388+i*2}" y="${y-15}" width="${110-i*4}" height="15" fill="${i%2?'#d49a5f':'#c98a4e'}" stroke="#a96b35" stroke-width=".8"/>`);}
+/* dining + kitchen */
+const d=R.din;
+F.push(`<rect x="${d.bx1-80}" y="${d.fy-44}" width="78" height="42" fill="#f1ead9"/><rect x="${d.bx1-80}" y="${d.fy-48}" width="78" height="5" fill="#e0d6c2"/><rect x="${d.bx1-80}" y="${d.by0+8}" width="78" height="26" fill="#f1ead9"/>`);
+table(575,d.fy+4,82,26);chair(560,d.fy+4);chair(660,d.fy+4,true);plant(616,d.fy-22,.6);
+F.push(`<line x1="616" y1="${d.by0-6}" x2="616" y2="${d.by0+14}" stroke="#555"/><path d="M600,${d.by0+24} Q616,${d.by0+6} 632,${d.by0+24}Z" fill="#f6ecd8"/>`);
+H+=`<g filter="url(#sh)">${F.join("")}</g>`;
+
+/* frame: columns, slabs, roof */
+H+=`<rect x="120" y="92" width="15" height="474" fill="#f7f6f3"/><rect x="745" y="149" width="15" height="417" fill="#f7f6f3"/>
+<rect x="445" y="158" width="10" height="144" fill="#f7f6f3"/><rect x="355" y="310" width="10" height="147" fill="#f7f6f3"/><rect x="515" y="310" width="10" height="147" fill="#f7f6f3"/>
+<rect x="120" y="300" width="640" height="12" fill="#f7f6f3"/><rect x="120" y="455" width="640" height="12" fill="#f7f6f3"/>
+<polygon points="${P([[120,92],[760,149],[760,160],[120,160]])}" fill="#f7f6f3"/>
+<polygon points="${P([[96,74],[136,50],[836,112],[796,136]])}" fill="url(#roofTop)"/>
+<polygon points="${P([[96,74],[796,136],[796,150],[96,88]])}" fill="#26292d"/>
+<polygon points="${P([[796,136],[836,112],[836,126],[796,150]])}" fill="#1d1f22"/>`;
+
+/* base: fence, display window, circles, entrance */
+H+=`<rect x="135" y="467" width="610" height="99" fill="#efece6"/>
+<rect x="140" y="482" width="215" height="80" fill="url(#slat)"/>
+<rect x="378" y="482" width="182" height="80" fill="url(#slat)"/>
+<rect x="128" y="472" width="16" height="94" fill="#fbfaf8" stroke="#ddd8cf"/><rect x="356" y="472" width="22" height="94" fill="#fbfaf8" stroke="#ddd8cf"/><rect x="560" y="472" width="20" height="94" fill="#fbfaf8" stroke="#ddd8cf"/>
+<rect x="128" y="468" width="16" height="6" fill="#fff"/><rect x="356" y="468" width="22" height="6" fill="#fff"/><rect x="560" y="468" width="20" height="6" fill="#fff"/>
+<g filter="url(#sh)"><rect x="178" y="508" width="132" height="34" rx="2" fill="#2a2c2f"/><rect x="183" y="512" width="122" height="26" fill="#0d0e10"/></g>
+<g filter="url(#sh)"><circle cx="440" cy="520" r="18" fill="#d6d8da"/><circle cx="440" cy="520" r="12" fill="#2d3033"/><circle cx="436" cy="516" r="3" fill="#8b9095"/>
+<circle cx="490" cy="520" r="18" fill="#d6d8da"/><circle cx="490" cy="520" r="12" fill="#2d3033"/><circle cx="486" cy="516" r="3" fill="#8b9095"/></g>
+<rect x="400" y="544" width="134" height="18" fill="#3f8f3a"/>`;
+for(let i=0;i<4;i++)H+=`<rect x="${606+i*6}" y="${478+i*22}" width="${110-i*12}" height="9" fill="#d9d5cd" stroke="#c4bdb1"/>`;
+
+/* entrance light (bound to B) */
+H+=`<g id="glowG" opacity="0"><ellipse cx="660" cy="620" rx="150" ry="62" fill="url(#glow)"/><ellipse cx="640" cy="512" rx="90" ry="70" fill="url(#glow)"/></g>
+<rect x="584" y="482" width="12" height="16" rx="2" fill="#3a3d41"/><circle id="bulbH" cx="590" cy="503" r="6" fill="#bfbab2"/>`;
+
+/* zone */
+H+=`<rect id="zone" x="600" y="608" width="100" height="48" rx="6" fill="rgba(226,165,74,.08)" stroke="#c98a2e" stroke-width="2" stroke-dasharray="7 5"/>`;
+
+/* gate (hinge at x=745) */
+H+=`<polygon id="gate" points="" fill="#fdfdfb" stroke="#cfcac1" stroke-width="1.5" filter="url(#sh)"/>`;
+
+/* person */
+H+=`<g id="person" transform="translate(-200,0)">
+<ellipse cx="0" cy="652" rx="22" ry="5" fill="url(#soft)"/>
+<line id="legL" x1="0" y1="610" x2="-6" y2="650" stroke="#2f3540" stroke-width="8" stroke-linecap="round"/>
+<line id="legR" x1="0" y1="610" x2="6" y2="650" stroke="#2f3540" stroke-width="8" stroke-linecap="round"/>
+<path d="M-11,612 L-9,580 Q0,572 9,580 L11,612 Z" fill="#3b4250"/>
+<circle cx="0" cy="563" r="9" fill="#3b4250"/>
+</g>`;
+
+/* labels (picture-elements style) */
+function pill(id,x,y,w,txt){return `<g id="${id}"><rect x="${x}" y="${y}" width="${w}" height="26" rx="13" fill="#fff" stroke="#d6d2cb"/><circle id="${id}D" cx="${x+14}" cy="${y+13}" r="5" fill="#bdb8b0"/><text id="${id}T" x="${x+26}" y="${y+17.5}" font-size="13" font-weight="600" fill="#1d1f23">${txt}</text></g>`}
+H+=pill("pZone",556,694,190,"Шартты аймақ · бос");
+H+=`<line x1="650" y1="694" x2="650" y2="660" stroke="#c98a2e" stroke-width="1.5"/>`;
+H+=pill("pLight",612,412,200,"Кіреберіс жарығы (B) · сөнік");
+H+=`<line x1="640" y1="438" x2="596" y2="496" stroke="#9a948a" stroke-width="1.5"/>`;
+H+=`<text id="gateTxt" x="455" y="712" font-size="12.5" fill="#5f6368" text-anchor="end" opacity="0"></text>`;
+svg.innerHTML=H;
+
+/* ---------- timeline panel ---------- */
+const tl=$("tl");const TX0=58,TX1=402,TMAX=6;const tx=t=>TX0+(TX1-TX0)*Math.min(t,TMAX)/TMAX;
+let T=`<g font-size="11.5" fill="#3c4043">`;
+const rows=[["Сигнал",8,"#7a7f87"],["A",40,"#e2a54a"],["B",72,"#d07a1c"]];
+for(const [n,y] of rows){T+=`<text x="0" y="${y+13}" font-weight="700">${n}</text><rect x="${TX0}" y="${y}" width="${TX1-TX0}" height="18" rx="3" fill="#f1efeb"/>`;}
+for(let i=0;i<=TMAX;i++)T+=`<line x1="${tx(i)}" y1="94" x2="${tx(i)}" y2="98" stroke="#9aa0a6"/><text x="${tx(i)}" y="110" text-anchor="middle">${i}</text>`;
+T+=`<text x="${TX1}" y="118" text-anchor="end" font-size="10" fill="#5f6368">модель уақыты, с</text></g>`;
+T+=`<g id="tlBars"></g><line id="tlCur" x1="${TX0}" y1="4" x2="${TX0}" y2="94" stroke="#1d1f23" stroke-width="1.5" opacity="0"/>`;
+tl.innerHTML=T;
+
+/* ---------- model ---------- */
+const ZX0=600,ZX1=700,V=(ZX1-ZX0)/0.4,X0=120,X1=880;
+const SC={
+  pass:{dur:0.4,name:"Өтіп кетті"},
+  stop:{dur:3.0,name:"Кідірді"}
+};
+const tEnter=(ZX0-X0)/V;            /* 1.92 s */
+function scen(key){const c=SC[key];const tExit=tEnter+c.dur;return {key,...c,tExit,tEnd:tExit+(X1-ZX1)/V};}
+function posX(sc,t){
+  if(t<=tEnter)return X0+V*t;
+  if(t>=sc.tExit)return ZX1+V*(t-sc.tExit);
+  if(sc.key==="pass")return ZX0+V*(t-tEnter);
+  const mid=(ZX0+ZX1)/2,half=(ZX1-ZX0)/2/V;     /* stop: walk to centre, stand, walk out */
+  const u=t-tEnter;
+  if(u<half)return ZX0+V*u;
+  if(u>sc.dur-half)return mid+V*(u-(sc.dur-half));
+  return mid;
+}
+const fmt=v=>v.toFixed(2).replace(".",",");
+const st8={sc:null,t:0,run:false,slow:true,gate:0,gateCur:0,done:false};
+function presence(sc,t){return t>=tEnter&&t<sc.tExit;}
+function aOn(sc,t){return presence(sc,t);}
+function bOn(sc,t){return presence(sc,t)&&(t-tEnter)>=1;}
+function aTime(sc,t){return Math.max(0,Math.min(t,sc.tExit)-tEnter);}
+function bTime(sc,t){return Math.max(0,Math.min(t,sc.tExit)-(tEnter+1));}
+
+function start(key){
+  st8.sc=scen(key);st8.t=0;st8.run=true;st8.done=false;
+  $("b1").classList.toggle("act",key==="pass");$("b2").classList.toggle("act",key==="stop");
+  $("res").innerHTML=`<b>Нәтиже</b><br>«${st8.sc.name}» сценарийі жүріп жатыр…`;
+  drawBars();
+}
+function reset(){
+  st8.sc=null;st8.t=0;st8.run=false;st8.done=false;st8.gate=0;
+  $("b1").classList.remove("act");$("b2").classList.remove("act");$("b3").classList.remove("act");
+  $("res").innerHTML=`<b>Нәтиже</b><br>Сценарий таңдалмаған. Алдымен жюриден жауап сұраңыз.`;
+  $("tlBars").innerHTML="";render();
+}
+function toggleSlow(){st8.slow=!st8.slow;$("bS").classList.toggle("act",st8.slow);$("slowTag").style.display=st8.slow?"block":"none";}
+function toggleGate(){st8.gate=st8.gate?0:1;$("b3").classList.toggle("act",st8.gate===1);}
+
+function drawBars(){
+  const sc=st8.sc;if(!sc){$("tlBars").innerHTML="";return;}
+  const t=st8.t;let g="";
+  const seg=(y,a,b,c)=>{if(b>a)g+=`<rect x="${tx(a)}" y="${y}" width="${tx(b)-tx(a)}" height="18" rx="3" fill="${c}"/>`;};
+  const e=Math.min(t,sc.tExit);
+  seg(8,tEnter,Math.max(tEnter,e),"#7a7f87");
+  seg(40,tEnter,Math.max(tEnter,e),"#e2a54a");
+  seg(72,tEnter+1,Math.max(tEnter+1,e),"#d07a1c");
+  if(t>=tEnter){g+=`<line x1="${tx(tEnter)}" y1="4" x2="${tx(tEnter)}" y2="94" stroke="#c98a2e" stroke-dasharray="3 3"/>`;}
+  if(t>=tEnter+1&&sc.dur>1)g+=`<line x1="${tx(tEnter+1)}" y1="66" x2="${tx(tEnter+1)}" y2="94" stroke="#d07a1c" stroke-dasharray="3 3"/>`;
+  $("tlBars").innerHTML=g;
+}
+
+function finish(){
+  const sc=st8.sc;st8.run=false;st8.done=true;
+  if(sc.key==="pass"){
+    $("res").innerHTML=`<b>Нәтиже · Өтіп кетті</b><br>Объект аймақта <b>0,4 с</b> болды.<br>A: бірден қосылды, <b>0,4 с</b> жанды.<br>B: <b>қосылмады</b> — 1 с күту толмады.`;
+  }else{
+    $("res").innerHTML=`<b>Нәтиже · Кідірді</b><br>Объект аймақта <b>3 с</b> болды.<br>A: бірден қосылды, <b>3 с</b> жанды.<br>B: <b>1 с</b> кешігіп қосылды, соңғы <b>2 с</b> жанды.`;
+  }
+}
+
+/* ---------- render ---------- */
+function gatePts(f){
+  /* f=0: 1-кадр (17,5 с), f=1: 2-кадр (19,5 с); angle only for drawing */
+  const th=(12+f*50)*Math.PI/180,W=138,hx=745;
+  const fx=hx-W*Math.cos(th),dy=Math.sin(th);
+  return P([[hx,476],[hx,564],[fx,564+40*dy],[fx,476+14*dy]]);
+}
+function render(){
+  const sc=st8.sc,t=st8.t;
+  const x=sc?posX(sc,Math.min(t,sc.tEnd)):-200;
+  const pr=sc?presence(sc,t):false,A=sc?aOn(sc,t):false,B=sc?bOn(sc,t):false;
+  const p=$("person");p.setAttribute("transform",`translate(${x},0)`);
+  const moving=sc&&st8.run&&!(sc.key==="stop"&&Math.abs(x-650)<0.5);
+  const sw=moving?Math.sin(x/9)*9:0;
+  $("legL").setAttribute("x2",-sw);$("legR").setAttribute("x2",sw);
+  /* house + zone */
+  $("glowG").setAttribute("opacity",B?1:0);
+  $("bulbH").setAttribute("fill",B?"#ffd36b":"#bfbab2");
+  $("zone").setAttribute("fill",pr?"rgba(226,165,74,.28)":"rgba(226,165,74,.08)");
+  $("pZoneT").textContent=pr?"Шартты аймақ · объект бар":"Шартты аймақ · бос";
+  $("pZoneD").setAttribute("fill",pr?"#e2a54a":"#bdb8b0");
+  $("pLightT").textContent=B?"Кіреберіс жарығы (B) · жанып тұр":"Кіреберіс жарығы (B) · сөнік";
+  $("pLightD").setAttribute("fill",B?"#ffb21f":"#bdb8b0");
+  /* panel */
+  $("lA").classList.toggle("on",A);$("lB").classList.toggle("on",B);
+  const at=sc?aTime(sc,t):0,bt=sc?bTime(sc,t):0;
+  $("sA").textContent=(A?"Жанып тұр":"Сөнік")+" · "+fmt(at)+" с жанды";
+  $("sB").textContent=(B?"Жанып тұр":"Сөнік")+" · "+fmt(bt)+" с жанды";
+  $("tM").textContent=fmt(sc?Math.min(t,sc.tEnd):0);
+  $("tZ").textContent=fmt(at);
+  const w=pr?Math.min(1,t-tEnter):0;
+  $("tW").textContent=fmt(w);$("wBar").style.width=(w*100)+"%";
+  const cur=$("tlCur");cur.setAttribute("opacity",sc?1:0);if(sc){const c=tx(Math.min(t,sc.tEnd));cur.setAttribute("x1",c);cur.setAttribute("x2",c);}
+  /* gate */
+  $("gate").setAttribute("points",gatePts(st8.gateCur));
+  const gt=$("gateTxt");
+  if(st8.gate||st8.gateCur>0.01){gt.setAttribute("opacity",1);gt.textContent=(st8.gate?"Қақпа: 2-кадр (19,5 с)":"Қақпа: 1-кадр (17,5 с)")+" · қолмен көрсетілді, қозғалыс себебі анықталмаған";}
+  else gt.setAttribute("opacity",0);
+}
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.25,(now-last)/1000);last=now;
+  if(st8.run&&st8.sc){
+    st8.t+=dt*(st8.slow?1/3:1);
+    drawBars();
+    if(st8.t>=st8.sc.tEnd){st8.t=st8.sc.tEnd;drawBars();finish();}
+  }
+  st8.gateCur+=(st8.gate-st8.gateCur)*Math.min(1,dt*3);
+  render();requestAnimationFrame(loop);
+}
+
+$("b1").onclick=()=>start("pass");
+$("b2").onclick=()=>start("stop");
+$("b3").onclick=toggleGate;
+$("bS").onclick=toggleSlow;
+$("bR").onclick=reset;
+addEventListener("keydown",e=>{
+  if(e.repeat)return;
+  const c=e.code;
+  if(c==="Digit1"||c==="Numpad1")start("pass");
+  else if(c==="Digit2"||c==="Numpad2")start("stop");
+  else if(c==="Digit3"||c==="Numpad3")toggleGate();
+  else if(c==="KeyR")reset();
+  else if(c==="KeyS")toggleSlow();
+});
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
